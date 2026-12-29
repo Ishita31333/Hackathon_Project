@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ExploreLocal</title>
+  <script type="module" crossorigin src="/assets/index-87UnA0Z6.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BAsdHu0m.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">ExploreLocal<span>.</span></a>
+    <nav><a href="#discover">Discover</a><a href="#about">About</a><a href="#assistant">AI concierge</a></nav>
+    <span class="pill">TRAVEL MESH · DEMO</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">A MORE PERSONAL WAY TO TRAVEL</div>
+      <h1>Make the trip memorable.</h1>
+      <p>Discover guided adventures and local experiences. Explore curated sample options in Goa and plan a trip that works for you.</p>
+      <a class="btn" href="#discover">Explore options ↗</a>
+    </div>
+    <div class="hero-art">
+      <div class="sun"></div>
+      <div class="art-caption">Thoughtfully chosen. Easy to plan.</div>
+    </div>
+  </section>
+
+  <main class="wrap" id="discover">
+    <div class="head">
+      <div>
+        <div class="eyebrow">CURATED FOR YOUR NEXT ESCAPE</div>
+        <h2>Explore ExploreLocal options.</h2>
+      </div>
+      <span class="muted" id="inventory-note">Sample Goa inventory · Demo prices</span>
+    </div>
+    <div class="filters">
+      <input id="search" placeholder="Search by name or location">
+      <select id="sort">
+        <option value="default">Recommended</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <section class="banner" id="about">
+    <div>
+      <b>Planning a complete weekend?</b>
+      <p>Partner travel agents can coordinate stays, experiences and transport.</p>
+    </div>
+    <a href="#assistant" id="openBanner">Ask the AI concierge ↗</a>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask ExploreLocal</h2>
+    <p>Search the sample Goa catalog, compare its listings and reset the page filters.</p>
+    <p class="assistant-note">Your messages and the page data the assistant reads go to the LLM provider you choose in the settings below. The page only has fictional sample listings; it cannot make live bookings.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>ExploreLocal.</b>
+    <span id="footer-note">Hackathon demo · All prices and inventory are fictional.</span>
+  </footer>
+
+</body>
+</html>

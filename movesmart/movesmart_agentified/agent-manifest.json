@@ -1,0 +1,78 @@
+{
+  "brand": "MoveSmart Assistant",
+  "networks": [
+    {
+      "name": "movesmart_agent",
+      "front_man": "movesmart_assistant",
+      "hocon": "./movesmart_agent.network.json",
+      "description": "Compare fictional airport transfers and filter this page's sample listings.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "Which sample transfer options go from GOX to North Goa and what are their prices?",
+        "Show me the shared airport shuttles from GOX.",
+        "Sort the MoveSmart options by price from low to high.",
+        "Reset the listing filters.",
+        "Can you find a Goa experience or somewhere to stay?",
+        "Can you book a private transfer for tomorrow?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the ExploreLocal and StayScape sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "movesmart_agent",
+    "front_man": "movesmart_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#365c83"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "movesmart_agent",
+        "front_man": "movesmart_assistant",
+        "aliases": ["movesmart_agent", "movesmart_assistant"],
+        "url": "movesmart_agent"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "filter_listings",
+      "reset_filters",
+      "get_listing_details"
+    ]
+  }
+}

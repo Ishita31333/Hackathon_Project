@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "movesmart_agent": {
+      "http://127.0.0.1:8080/explore_local_network": "http://127.0.0.1:8080/explore_local_network",
+      "http://127.0.0.1:8082/stayscape_network": "http://127.0.0.1:8082/stayscape_network"
+    }
+  }
+}

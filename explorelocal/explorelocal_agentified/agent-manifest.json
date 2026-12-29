@@ -1,0 +1,83 @@
+{
+  "brand": "ExploreLocal Assistant",
+  "networks": [
+    {
+      "name": "explore_local_network",
+      "front_man": "explore_local_assistant",
+      "hocon": "./explore_local_network.network.json",
+      "description": "Search the sample Goa catalog, compare listing details and reset the page filters.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which sample Goa experiences are available?",
+        "Show me options in Ponda.",
+        "What is the price and duration of the Dolphin & Coast Cruise?",
+        "Reset the filters.",
+        "Can you arrange an airport transfer or a place to stay?",
+        "Can you book a live tour or check real availability?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8081",
+    "http://127.0.0.1:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the MoveSmart and StayScape sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "explore_local_network",
+    "front_man": "explore_local_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9b623b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "explore_local_network",
+        "front_man": "explore_local_assistant",
+        "aliases": [
+          "explore_local_network",
+          "explore_local_assistant"
+        ],
+        "url": "explore_local_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_explorelocal_state",
+      "search_listings",
+      "get_listing_details",
+      "reset_filters"
+    ]
+  }
+}

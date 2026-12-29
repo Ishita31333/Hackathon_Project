@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentified Sites Map</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #64748b;
+      --line: #d7dfeb;
+      --panel: #ffffff;
+      --accent: #315b4b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        #eef1ee;
+    }
+
+    main {
+      width: 100%;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 82px;
+      padding: 17px 28px;
+      color: #eff6f4;
+      background: #183a40;
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      letter-spacing: -.025em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #b9cecb;
+      font-size: .82rem;
+    }
+
+    .connections-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border: 1px solid #507077;
+      border-radius: 7px;
+      color: #eef6f4;
+      background: #254e55;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .connections-control input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+    }
+
+    #map {
+      position: relative;
+      min-height: calc(100vh - 82px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 18% 31%, rgba(164, 210, 204, .68), transparent 28%),
+        radial-gradient(ellipse at 72% 68%, rgba(178, 203, 152, .75), transparent 34%),
+        linear-gradient(135deg, #b9d8d5 0 22%, #e7e2bd 22% 43%, #cbd8bc 43% 72%, #d9d1aa 72%);
+    }
+
+    #map::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .32;
+      background:
+        repeating-linear-gradient(9deg, transparent 0 24px, rgba(68, 91, 83, .12) 25px 26px),
+        repeating-linear-gradient(99deg, transparent 0 48px, rgba(68, 91, 83, .1) 49px 50px);
+      pointer-events: none;
+    }
+
+    #connections {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity .18s ease;
+    }
+
+    #connections.hidden { opacity: 0; }
+
+    .connection {
+      fill: none;
+      stroke: #8091a8;
+      stroke-width: 2.2;
+      marker-end: url(#arrowhead);
+      transition: opacity .18s ease, stroke .18s ease, stroke-width .18s ease;
+    }
+
+    .connection.related {
+      stroke: #315b4b;
+      stroke-width: 4;
+    }
+
+    .connection.dimmed { opacity: .12; }
+
+    .cards {
+      position: relative;
+      z-index: 2;
+      min-height: calc(100vh - 82px);
+      pointer-events: none;
+    }
+
+    .site-card {
+      --site-color: #315b4b;
+      position: absolute;
+      width: 210px;
+      padding: 13px;
+      border: 1px solid #b9c6c1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 8px 24px rgba(35, 48, 68, .18);
+      pointer-events: auto;
+      transition: opacity .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .site-card[data-site-id="explorelocal"] { left: 12%; top: 21%; }
+    .site-card[data-site-id="movesmart"] { left: 44%; top: 47%; }
+    .site-card[data-site-id="stayscape"] { left: 74%; top: 24%; }
+
+    .site-card:hover,
+    .site-card.highlighted {
+      transform: translateY(-3px);
+      border-color: var(--site-color);
+      box-shadow: 0 18px 42px rgba(35, 48, 68, .17);
+    }
+
+    .site-card.dimmed { opacity: .38; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 11px;
+    }
+
+    .site-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -.025em;
+    }
+
+    .type-label {
+      flex: none;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--site-color);
+      background: color-mix(in srgb, var(--site-color) 12%, white);
+      font-size: .72rem;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .open-site {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--site-color);
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    #status {
+      position: absolute;
+      bottom: 10px;
+      left: 16px;
+      z-index: 3;
+      margin: 0;
+      color: #465b55;
+      font-size: .78rem;
+    }
+
+    @media (max-width: 760px) {
+      header { align-items: start; flex-direction: column; }
+      #map { min-height: 760px; }
+      .cards {
+        min-height: 760px;
+      }
+      .site-card { width: 190px; }
+      .site-card[data-site-id="explorelocal"] { left: 8%; top: 12%; }
+      .site-card[data-site-id="movesmart"] { left: 34%; top: 43%; }
+      .site-card[data-site-id="stayscape"] { left: 48%; top: 72%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Agentified sites</h1>
+        <p class="subtitle">A live map of the local agent mesh. Hover a site to highlight its outgoing and incoming connections.</p>
+      </div>
+      <label class="connections-control">
+        <input id="connections-toggle" type="checkbox" checked>
+        Connections
+      </label>
+    </header>
+
+    <section id="map" aria-label="Map of agentified sites">
+      <svg id="connections" aria-hidden="true">
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#8091a8"></path>
+          </marker>
+        </defs>
+      </svg>
+      <div id="cards" class="cards"></div>
+    </section>
+    <p id="status" role="status">Loading site manifests...</p>
+  </main>
+
+  <script>
+    const siteConfigs = [
+      {
+        id: "explorelocal",
+        manifest: "../../explorelocal/explorelocal_agentified/agent-manifest.json",
+        hocon: "../../explorelocal/explorelocal_agentified/explore_local_network.hocon",
+        open: "../../explorelocal/explorelocal_agentified/index.html"
+      },
+      {
+        id: "movesmart",
+        manifest: "../../movesmart/movesmart_agentified/agent-manifest.json",
+        hocon: "../../movesmart/movesmart_agentified/movesmart_agent.hocon",
+        open: "../../movesmart/movesmart_agentified/index.html"
+      },
+      {
+        id: "stayscape",
+        manifest: "../../stayscape/stayscape_agentified/agent-manifest.json",
+        hocon: "../../stayscape/stayscape_agentified/stayscape_network.hocon",
+        open: "../../stayscape/stayscape_agentified/index.html"
+      }
+    ];
+
+    const cards = document.querySelector("#cards");
+    const map = document.querySelector("#map");
+    const svg = document.querySelector("#connections");
+    const status = document.querySelector("#status");
+    const toggle = document.querySelector("#connections-toggle");
+    let sites = [];
+    let edges = [];
+
+    async function readJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response.json();
+    }
+
+    async function readText(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response.text();
+    }
+
+    function partnerUrls(hocon) {
+      const urls = new Set();
+      const pattern = /https?:\/\/[^\s"',\]}]+/g;
+      for (const match of hocon.matchAll(pattern)) {
+        urls.add(match[0].replace(/[.;]+$/, ""));
+      }
+      return [...urls];
+    }
+
+    function networkName(url) {
+      const path = new URL(url).pathname.split("/").filter(Boolean).pop();
+      return path || "";
+    }
+
+    function findTarget(url, knownSites) {
+      const targetNetwork = networkName(url);
+      return knownSites.find(site =>
+        site.network === targetNetwork ||
+        site.allowedPeers.some(peer => url.startsWith(peer))
+      );
+    }
+
+    function renderCards() {
+      cards.innerHTML = sites.map(site => `
+        <article class="site-card" data-site-id="${site.id}" style="--site-color:${site.color}">
+          <div class="card-top">
+            <h2>${site.name}</h2>
+            <span class="type-label">Agentified site</span>
+          </div>
+          <a class="open-site" href="${site.open}" target="_blank" rel="noopener">Open site</a>
+        </article>
+      `).join("");
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll(".site-card").forEach(card => {
+        card.classList.remove("highlighted", "dimmed");
+      });
+      document.querySelectorAll(".connection").forEach(line => {
+        line.classList.remove("related", "dimmed");
+      });
+    }
+
+    function highlight(siteId) {
+      clearHighlight();
+      const related = new Set([siteId]);
+      document.querySelectorAll(".connection").forEach(line => {
+        const connected = line.dataset.from === siteId || line.dataset.to === siteId;
+        line.classList.toggle("related", connected);
+        line.classList.toggle("dimmed", !connected);
+        if (connected) {
+          related.add(line.dataset.from);
+          related.add(line.dataset.to);
+        }
+      });
+      document.querySelectorAll(".site-card").forEach(card => {
+        card.classList.toggle("highlighted", card.dataset.siteId === siteId);
+        card.classList.toggle("dimmed", !related.has(card.dataset.siteId));
+      });
+    }
+
+    function cardCenter(card) {
+      const mapRect = map.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      return {
+        x: rect.left - mapRect.left + rect.width / 2,
+        y: rect.top - mapRect.top + rect.height / 2
+      };
+    }
+
+    function drawConnections() {
+      svg.querySelectorAll(".connection").forEach(line => line.remove());
+      const mapRect = map.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${mapRect.width} ${mapRect.height}`);
+
+      for (const edge of edges) {
+        const source = document.querySelector(`[data-site-id="${edge.from.id}"]`);
+        const target = document.querySelector(`[data-site-id="${edge.to.id}"]`);
+        if (!source || !target) continue;
+
+        const start = cardCenter(source);
+        const end = cardCenter(target);
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const sourceRect = source.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const scale = .5;
+        const sx = start.x + dx * (sourceRect.width * scale / Math.hypot(dx, dy));
+        const sy = start.y + dy * (sourceRect.height * scale / Math.hypot(dx, dy));
+        const tx = end.x - dx * (targetRect.width * scale / Math.hypot(dx, dy));
+        const ty = end.y - dy * (targetRect.height * scale / Math.hypot(dx, dy));
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${sx} ${sy} L ${tx} ${ty}`);
+        path.setAttribute("class", "connection");
+        path.dataset.from = edge.from.id;
+        path.dataset.to = edge.to.id;
+        svg.appendChild(path);
+      }
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll(".site-card").forEach(card => {
+        card.addEventListener("mouseenter", () => highlight(card.dataset.siteId));
+        card.addEventListener("mouseleave", clearHighlight);
+      });
+    }
+
+    async function load() {
+      try {
+        const loaded = await Promise.all(siteConfigs.map(async config => {
+          const [manifest, hocon] = await Promise.all([
+            readJson(config.manifest),
+            readText(config.hocon)
+          ]);
+          const network = manifest.networks?.[0];
+          return {
+            ...config,
+            name: manifest.brand?.replace(/\s+Assistant$/, "") || config.id,
+            color: manifest.theme?.primary || "#315b4b",
+            network: network?.name || "",
+            allowedPeers: manifest.allowed_peers || [],
+            hoconUrls: partnerUrls(hocon)
+          };
+        }));
+
+        sites = loaded;
+        renderCards();
+        edges = sites.flatMap(source =>
+          source.hoconUrls
+            .map(url => ({ url, target: findTarget(url, sites) }))
+            .filter(edge => edge.target && edge.target.id !== source.id)
+            .map(edge => ({ from: source, to: edge.target }))
+        );
+        bindCardEvents();
+        drawConnections();
+        status.textContent = `${sites.length} sites mapped with ${edges.length} call paths.`;
+      } catch (error) {
+        status.textContent = `Could not load the site map: ${error.message}`;
+      }
+    }
+
+    toggle.addEventListener("change", () => {
+      svg.classList.toggle("hidden", !toggle.checked);
+    });
+
+    window.addEventListener("resize", drawConnections);
+    window.addEventListener("load", load);
+  </script>
+</body>
+</html>

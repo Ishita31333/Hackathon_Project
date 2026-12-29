@@ -1,0 +1,76 @@
+{
+  "brand": "StayScape Assistant",
+  "networks": [
+    {
+      "name": "stayscape_network",
+      "front_man": "stayscape_assistant",
+      "hocon": "./stayscape_network.network.json",
+      "description": "Explore the fictional StayScape Goa catalog and change the page's sample filters.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "Which sample StayScape listing is cheapest and what amenities does it include?",
+        "Show me the listings in Anjuna.",
+        "Sort the sample listings from highest to lowest price.",
+        "Can you find a Goa experience or an airport transfer?",
+        "Can you book a real room for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the ExploreLocal and MoveSmart sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "stayscape_network",
+    "front_man": "stayscape_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#315b4b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "stayscape_network",
+        "front_man": "stayscape_assistant",
+        "aliases": ["stayscape_network", "stayscape_assistant"],
+        "url": "stayscape_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_stayscape_state",
+      "apply_filters",
+      "get_listing_details"
+    ]
+  }
+}

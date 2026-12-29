@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "stayscape_network",
+      "front_man": "stayscape_assistant",
+      "aliases": [
+        "stayscape_network",
+        "stayscape_assistant"
+      ],
+      "url": "stayscape_network"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

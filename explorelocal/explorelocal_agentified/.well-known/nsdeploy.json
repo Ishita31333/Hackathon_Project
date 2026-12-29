@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "explore_local_network",
+      "front_man": "explore_local_assistant",
+      "aliases": [
+        "explore_local_network",
+        "explore_local_assistant"
+      ],
+      "url": "explore_local_network"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

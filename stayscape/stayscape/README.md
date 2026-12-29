@@ -1,0 +1,1 @@
+# StayScape\nRun `npm.cmd install` then `npm.cmd run dev`. Fictional demo listings and local sample assistant; no live bookings or Neuro SAN integration yet.\n

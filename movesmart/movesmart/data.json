@@ -1,0 +1,30 @@
+[
+  [
+    "Shared Airport Shuttle",
+    "GOX → Candolim",
+    "Shared · 60–75 min",
+    3000,
+    "Air-conditioned · Scheduled pickup"
+  ],
+  [
+    "Private Airport Transfer",
+    "GOX → North Goa",
+    "Private · 55 min",
+    5200,
+    "Door-to-door · Flight tracking"
+  ],
+  [
+    "Airport Express Van",
+    "GOI → Panaji",
+    "Shared · 45 min",
+    1800,
+    "Air-conditioned · Fixed route"
+  ],
+  [
+    "Premium SUV Transfer",
+    "GOX → Anjuna",
+    "Private · 60 min",
+    4600,
+    "Luggage space · Meet & greet"
+  ]
+]

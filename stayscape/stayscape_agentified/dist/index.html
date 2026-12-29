@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StayScape</title>
+  <script type="module" crossorigin src="/assets/index-BawX4tOe.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-D9Om_qV8.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">StayScape<span>.</span></a>
+    <nav>
+      <a href="#discover">Discover</a>
+      <a href="#about">About</a>
+      <a href="#agent">AI concierge</a>
+    </nav>
+    <span class="pill">TRAVEL MESH · DEMO</span>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">A MORE PERSONAL WAY TO TRAVEL</div>
+      <h1>A stay that feels like yours.</h1>
+      <p>Find a peaceful boutique room for your escape. Explore curated sample options in Goa and plan a trip that works for you.</p>
+      <a class="btn" href="#discover">Explore options ↗</a>
+    </div>
+    <div class="hero-art">
+      <div class="sun"></div>
+      <div class="art-caption">Thoughtfully chosen. Easy to plan.</div>
+    </div>
+  </section>
+  <main class="wrap" id="discover">
+    <div class="head">
+      <div>
+        <div class="eyebrow">CURATED FOR YOUR NEXT ESCAPE</div>
+        <h2>Explore StayScape options.</h2>
+      </div>
+      <span class="muted">Sample Goa inventory · Demo prices</span>
+    </div>
+    <div class="filters">
+      <input id="search" placeholder="Search by name or location">
+      <select id="sort">
+        <option value="default">Recommended</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </main>
+  <section class="banner" id="about">
+    <div>
+      <b>Planning a complete weekend?</b>
+      <p>Partner travel agents can coordinate stays, experiences and transport.</p>
+    </div>
+    <a href="#agent" id="openBanner">Ask the AI concierge ↗</a>
+  </section>
+  <section id="agent" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask StayScape</h2>
+    <p>Search the fictional Goa catalog, filter listings, sort by price, and read the amenities of a sample stay.</p>
+    <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. This demo has no live booking or availability.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+  <footer>
+    <b>StayScape.</b>
+    <span>Hackathon demo · All prices and inventory are fictional.</span>
+  </footer>
+</body>
+</html>

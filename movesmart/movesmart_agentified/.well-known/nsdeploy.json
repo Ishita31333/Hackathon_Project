@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "movesmart_agent",
+      "front_man": "movesmart_assistant",
+      "aliases": [
+        "movesmart_agent",
+        "movesmart_assistant"
+      ],
+      "url": "movesmart_agent"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
